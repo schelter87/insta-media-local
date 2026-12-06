@@ -66,7 +66,7 @@ pyinstaller --clean --noconfirm InstaMediaLocal.spec
 # Ergebnis: dist/InstaMediaLocal.exe
 ```
 
-Bei jedem Tag `v*` (z. B. `v1.0.0`) baut die GitHub Action unter `.github/workflows/build.yml` die .exe automatisch und hängt sie an ein Release.
+Automatisch: Ändert sich der Code auf `main`, baut die GitHub Action (`.github/workflows/build.yml`) die .exe und veröffentlicht sie als Release `v<Version>`. Die Version steht in `server.py` (`__version__`). Für ein neues Release die Version erhöhen und pushen.
 
 ### Hinweise
 
@@ -127,7 +127,7 @@ pyinstaller --clean --noconfirm InstaMediaLocal.spec
 # Output: dist/InstaMediaLocal.exe
 ```
 
-For every tag `v*` (e.g. `v1.0.0`) the GitHub Action in `.github/workflows/build.yml` builds the .exe and attaches it to a release.
+Automatically: whenever the code on `main` changes, the GitHub Action (`.github/workflows/build.yml`) builds the .exe and publishes it as release `v<version>`. The version lives in `server.py` (`__version__`). To ship a new release, bump it and push.
 
 ### Notes
 
