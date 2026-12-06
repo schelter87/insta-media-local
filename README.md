@@ -150,3 +150,9 @@ Automatically: whenever the code on `main` changes, the GitHub Action (`.github/
 ├── docs/                   # GitHub-Pages-Projektseite / project website
 └── .github/workflows/      # automatischer .exe-Build / automatic exe build
 ```
+
+### Lizenz · License
+
+[MIT](LICENSE) © 2026 schelter87
+
+yt-dlp ist ein eigenständiges Projekt unter der Unlicense. · yt-dlp is a separate project released under the Unlicense.
