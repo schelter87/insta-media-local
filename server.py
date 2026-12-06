@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 import json, re, sys, tempfile, threading, webbrowser, zipfile
 import yt_dlp
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 # When packed with PyInstaller, bundled files live in sys._MEIPASS.
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
@@ -14,15 +14,30 @@ DEFAULT_PORT = 8765
 STATIC_FILES = {"/": "index.html", "/index.html": "index.html",
                 "/favicon.ico": "assets/icon.ico", "/assets/icon.ico": "assets/icon.ico",
                 "/assets/logo.webp": "assets/logo.webp"}
+# Error codes are translated in the browser (index.html); German text is the fallback.
+MESSAGES = {
+    "invalid_url": "Bitte einen gültigen HTTPS-Link von instagram.com verwenden.",
+    "not_a_post": "Der Link muss zu einem Instagram-Beitrag oder Reel führen.",
+    "too_large": "Anfrage ist zu groß.",
+    "unknown_endpoint": "Unbekannter Endpunkt.",
+    "bad_selection": "Bitte wähle mindestens ein Medium aus (maximal 20).",
+    "no_files": "Es wurden keine Dateien geladen. Instagram könnte den Abruf blockieren oder yt-dlp benötigt ein Update.",
+}
+
+class AppError(Exception):
+    def __init__(self, code):
+        super().__init__(MESSAGES.get(code, code))
+        self.code = code
+
 INSTAGRAM_HOSTS = {"instagram.com", "www.instagram.com", "m.instagram.com"}
 
 def validate_url(value):
     p = urlparse(value or "")
     host = (p.hostname or "").lower()
     if p.scheme != "https" or not (host in INSTAGRAM_HOSTS or host.endswith(".instagram.com")):
-        raise ValueError("Bitte einen gültigen HTTPS-Link von instagram.com verwenden.")
+        raise AppError("invalid_url")
     if not re.match(r"^/(p|reel|reels|tv)/[A-Za-z0-9_-]+", p.path):
-        raise ValueError("Der Link muss zu einem Instagram-Beitrag oder Reel führen.")
+        raise AppError("not_a_post")
     return value
 
 def clean_name(value, default="instagram_media"):
@@ -45,7 +60,7 @@ class Handler(SimpleHTTPRequestHandler):
     def read_json(self):
         length = int(self.headers.get("Content-Length", "0"))
         if length > 100_000:
-            raise ValueError("Anfrage ist zu groß.")
+            raise AppError("too_large")
         return json.loads(self.rfile.read(length) or b"{}")
 
     def do_GET(self):
@@ -65,7 +80,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.extract(url)
             if self.path == "/api/download":
                 return self.download_selected(url, body.get("indices", []))
-            self.send_json(404, {"error": "Unbekannter Endpunkt."})
+            self.send_json(404, {"error_code": "unknown_endpoint", "error": MESSAGES["unknown_endpoint"]})
+        except AppError as e:
+            self.send_json(400, {"error_code": e.code, "error": MESSAGES.get(e.code, e.code)})
         except Exception as e:
             self.send_json(400, {"error": str(e)[:500]})
 
@@ -96,15 +113,15 @@ class Handler(SimpleHTTPRequestHandler):
                 "thumbnail": thumb,
                 "duration": entry.get("duration"),
             })
-        title = info.get("title") or info.get("id") or "Instagram-Beitrag"
+        title = info.get("title") or info.get("id") or ""
         self.send_json(200, {"title": title, "items": items})
 
     def download_selected(self, url, indices):
         if not isinstance(indices, list) or not indices or len(indices) > 20:
-            raise ValueError("Bitte wähle mindestens ein Medium aus (maximal 20).")
+            raise AppError("bad_selection")
         indices = sorted(set(int(i) for i in indices))
         if min(indices) < 0:
-            raise ValueError("Ungültige Medienauswahl.")
+            raise AppError("bad_selection")
         with tempfile.TemporaryDirectory(prefix="insta_media_") as tmp:
             # yt-dlp's playlist_items selects individual carousel entries where supported.
             files = []
@@ -125,7 +142,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if candidates:
                     files.append(candidates[0])
             if not files:
-                raise RuntimeError("Es wurden keine Dateien geladen. Instagram könnte den Abruf blockieren oder yt-dlp benötigt ein Update.")
+                raise AppError("no_files")
             if len(files) == 1:
                 data = files[0].read_bytes()
                 self.send_response(200)

@@ -25,6 +25,7 @@
 - ☑️ Einzelne Medien auswählen, mehrere werden automatisch als ZIP gepackt
 - 🔒 Läuft komplett lokal: der Server hört nur auf `127.0.0.1`, kein Upload an fremde Server
 - 💼 **Portable .exe** für Windows – keine Installation, kein Python nötig
+- 🌐 Oberfläche auf Deutsch und Englisch – startet in der Systemsprache, umschaltbar per DE/EN-Schalter
 
 ### Schnellstart (Windows, portable .exe)
 
@@ -86,12 +87,13 @@ Automatisch: Ändert sich der Code auf `main`, baut die GitHub Action (`.github/
 - ☑️ Select individual media; multiple files are zipped automatically
 - 🔒 Fully local: the server only listens on `127.0.0.1`, nothing is uploaded to third-party servers
 - 💼 **Portable .exe** for Windows – no installation, no Python required
+- 🌐 German and English interface – follows your system language, switchable via the DE/EN toggle
 
 ### Quick start (Windows, portable .exe)
 
 1. Download `InstaMediaLocal.exe` from the [Releases](https://github.com/schelter87/insta-media-local/releases) page.
 2. Double-click it. Your browser opens automatically at `http://127.0.0.1:8765`.
-3. Paste an Instagram link → **Beitrag laden** (load post) → select media → **Auswahl herunterladen** (download selection).
+3. Paste an Instagram link → **Load post** → select media → **Download selection**.
 4. To quit, close the black console window.
 
 > Windows SmartScreen may show a warning on first launch because the file is not code-signed. Click **More info → Run anyway**.

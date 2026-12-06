@@ -17,55 +17,100 @@ button{border:0;border-radius:11px;padding:12px 16px;font:650 14px system-ui;cur
 .item{background:#0d121b;border:1px solid var(--line);border-radius:14px;overflow:hidden}.thumb{height:190px;background:#070a10;display:grid;place-items:center}.thumb img,.thumb video{max-width:100%;max-height:190px;object-fit:contain}.itembody{padding:12px}.itemtop{display:flex;gap:9px;align-items:flex-start}.itemtop input{accent-color:var(--accent);width:17px;height:17px;margin-top:3px}.filename{font-size:13px;overflow-wrap:anywhere}.kind{color:var(--muted);font-size:11px;margin-top:3px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.hidden{display:none!important}.small{font-size:12px;color:var(--muted);margin-top:12px}
 a{color:#c4b5fd}@media(max-width:600px){main{margin:24px auto}.card{padding:17px}.row{flex-direction:column}.row button{width:100%}}
+
+.topbar{display:flex;justify-content:flex-end;margin-bottom:-18px}.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#151a25aa}.lang button{background:none;border:0;border-radius:0;color:var(--muted);padding:6px 13px;font:600 13px system-ui;cursor:pointer}.lang button[aria-pressed=true]{background:#2a2442;color:var(--text)}
 </style></head>
 <body><main>
-<header><div class="logo">↓</div><h1>Insta <span style="color:#b9a2ff">Media</span></h1><p>Lokaler Instagram-Medien-Downloader</p></header>
+<div class="topbar"><div class="lang" role="group" aria-label="Sprache / Language"><button data-set="de" aria-pressed="true">DE</button><button data-set="en" aria-pressed="false">EN</button></div></div>
+<header><div class="logo">↓</div><h1>Insta <span style="color:#b9a2ff">Media</span></h1><p data-i18n="subtitle"></p></header>
 <section class="card">
-<h2>1. Instagram-Beitrag einfügen</h2><p class="muted">Öffentliche Beiträge und Reels testen. Der Abruf läuft über den lokalen Python-Dienst.</p>
-<div class="row"><input id="url" type="url" placeholder="https://www.instagram.com/p/…"><button class="primary" id="fetch">Beitrag laden</button></div>
-<div class="notice">Bitte nur Inhalte herunterladen, die dir gehören oder für die du die Erlaubnis hast. Die App umgeht keine privaten Konten, Logins oder Zugriffsbeschränkungen. Instagram kann Abrufe jederzeit blockieren.</div>
-<div class="status" id="status">Prüfe lokale Verbindung …</div>
+<h2 data-i18n="step1"></h2><p class="muted" data-i18n="step1hint"></p>
+<div class="row"><input id="url" type="url" placeholder="https://www.instagram.com/p/…"><button class="primary" id="fetch" data-i18n="load"></button></div>
+<div class="notice" data-i18n="notice"></div>
+<div class="status" id="status"></div>
 </section>
 <section class="card hidden" id="results">
-<h2>2. Medien auswählen</h2><p class="muted" id="posttitle">Gefundene Medien</p>
+<h2 data-i18n="step2"></h2><p class="muted" id="posttitle"></p>
 <div class="grid" id="grid"></div>
-<div class="actions"><button class="primary" id="download">Auswahl herunterladen</button><button class="secondary" id="all">Alle auswählen</button></div>
+<div class="actions"><button class="primary" id="download" data-i18n="download"></button><button class="secondary" id="all" data-i18n="selectAll"></button></div>
 <div class="status" id="dlstatus"></div>
 </section>
-<footer class="small" style="text-align:center;padding:8px 0 25px">Läuft auf deinem PC · Kein Upload an einen fremden Server · Erfordert Internet für den Instagram-Abruf</footer>
+<footer class="small" style="text-align:center;padding:8px 0 25px" data-i18n="footer"></footer>
 </main>
 <script>
-const $=id=>document.getElementById(id);let currentUrl='',media=[];
-function setStatus(t,kind=''){ $('status').textContent=t;$('status').className='status '+kind; }
-async function check(){try{let r=await fetch('/api/health');if(!r.ok)throw 0;setStatus('Lokaler Dienst verbunden ✓','ok')}catch{setStatus('Lokaler Dienst nicht erreichbar. Bitte InstaMediaLocal.exe (oder start.bat / start.sh) starten und diese Seite über die angezeigte Adresse öffnen.','error')}}
+const I18N={
+ de:{subtitle:'Lokaler Instagram-Medien-Downloader',step1:'1. Instagram-Beitrag einfügen',step1hint:'Öffentliche Beiträge und Reels. Der Abruf läuft über den lokalen Dienst auf deinem PC.',load:'Beitrag laden',
+  notice:'Bitte nur Inhalte herunterladen, die dir gehören oder für die du die Erlaubnis hast. Die App umgeht keine privaten Konten, Logins oder Zugriffsbeschränkungen. Instagram kann Abrufe jederzeit blockieren.',
+  step2:'2. Medien auswählen',download:'Auswahl herunterladen',selectAll:'Alle auswählen',footer:'Läuft auf deinem PC · Kein Upload an einen fremden Server · Erfordert Internet für den Instagram-Abruf',
+  checking:'Prüfe lokale Verbindung …',connected:'Lokaler Dienst verbunden ✓',offline:'Lokaler Dienst nicht erreichbar. Bitte InstaMediaLocal.exe (oder start.bat / start.sh) starten und diese Seite über die angezeigte Adresse öffnen.',
+  needUrl:'Bitte zuerst einen Instagram-Link eingeben.',loading:'Beitrag wird geladen … das kann etwas dauern.',found:n=>`${n} ${n===1?'Medium':'Medien'} gefunden.`,noMedia:'Keine Medien gefunden.',fetchFailed:'Abruf fehlgeschlagen.',
+  pickOne:'Bitte mindestens ein Medium auswählen.',preparing:'Download wird vorbereitet …',started:'Download gestartet ✓',dlFailed:'Download fehlgeschlagen.',video:'Video',image:'Bild',medium:i=>`Medium ${i}`,preview:'Vorschau',
+  invalid_url:'Bitte einen gültigen HTTPS-Link von instagram.com verwenden.',not_a_post:'Der Link muss zu einem Instagram-Beitrag oder Reel führen.',too_large:'Anfrage ist zu groß.',unknown_endpoint:'Unbekannter Endpunkt.',
+  bad_selection:'Bitte wähle mindestens ein Medium aus (maximal 20).',no_files:'Es wurden keine Dateien geladen. Instagram könnte den Abruf blockieren oder yt-dlp benötigt ein Update.'},
+ en:{subtitle:'Local Instagram media downloader',step1:'1. Paste an Instagram post',step1hint:'Public posts and reels. Fetching runs through the local service on your PC.',load:'Load post',
+  notice:'Only download content you own or have permission to use. The app does not bypass private accounts, logins or access restrictions. Instagram may block requests at any time.',
+  step2:'2. Select media',download:'Download selection',selectAll:'Select all',footer:'Runs on your PC · No upload to third-party servers · Internet required to fetch from Instagram',
+  checking:'Checking local connection …',connected:'Local service connected ✓',offline:'Local service not reachable. Please start InstaMediaLocal.exe (or start.bat / start.sh) and open this page at the address shown.',
+  needUrl:'Please enter an Instagram link first.',loading:'Loading post … this may take a moment.',found:n=>`${n} ${n===1?'item':'items'} found.`,noMedia:'No media found.',fetchFailed:'Fetching failed.',
+  pickOne:'Please select at least one item.',preparing:'Preparing download …',started:'Download started ✓',dlFailed:'Download failed.',video:'Video',image:'Image',medium:i=>`Item ${i}`,preview:'Preview',
+  invalid_url:'Please use a valid HTTPS link from instagram.com.',not_a_post:'The link must point to an Instagram post or reel.',too_large:'Request is too large.',unknown_endpoint:'Unknown endpoint.',
+  bad_selection:'Please select at least one item (max. 20).',no_files:'No files were downloaded. Instagram may be blocking requests or yt-dlp needs an update.'}
+};
+let lang='de';
+const $=id=>document.getElementById(id);let currentUrl='',media=[],postTitle='';
+const state={status:null,dl:null};
+function t(key,...a){const v=I18N[lang][key];return typeof v==='function'?v(...a):(v??key)}
+// msg = {key,args} (translated) or {text} (raw, e.g. yt-dlp error)
+function render(m){return m?(m.key?t(m.key,...(m.args||[])):m.text):''}
+function setStatus(m,kind=''){state.status={m,kind};$('status').textContent=render(m);$('status').className='status '+kind}
+function setDl(m){state.dl=m;$('dlstatus').textContent=render(m)}
+function errMsg(data,fallback){return data&&data.error_code&&I18N[lang][data.error_code]?{key:data.error_code}:{text:(data&&data.error)||t(fallback)}}
+function applyLang(l){
+ lang=I18N[l]?l:'en';document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===lang));
+ if(state.status)setStatus(state.status.m,state.status.kind);if(state.dl!==null)setDl(state.dl);
+ if(media.length)renderGrid();
+ try{localStorage.setItem('iml-lang',lang)}catch(e){}
+}
 function safeText(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('fetch').onclick=async()=>{
- const url=$('url').value.trim();if(!url){setStatus('Bitte zuerst einen Instagram-Link eingeben.','error');return}
- $('fetch').disabled=true;$('results').classList.add('hidden');setStatus('Beitrag wird geladen … das kann etwas dauern.');
- try{const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});const data=await r.json();if(!r.ok)throw Error(data.error||'Abruf fehlgeschlagen');
- currentUrl=url;media=data.items||[];if(!media.length)throw Error('Keine Medien gefunden.');
- $('posttitle').textContent=data.title||`${media.length} Medium/Medien gefunden`;const grid=$('grid');grid.replaceChildren();
+function renderGrid(){
+ const unchecked=new Set([...document.querySelectorAll('#grid input')].filter(x=>!x.checked).map(x=>+x.dataset.index));
+ $('posttitle').textContent=postTitle||t('found',media.length);const grid=$('grid');grid.replaceChildren();
  media.forEach((m,i)=>{
   const card=document.createElement('article');card.className='item';
   const thumb=document.createElement('div');thumb.className='thumb';
-  if(m.thumbnail){const img=document.createElement('img');img.src=m.thumbnail;img.alt='Vorschau';thumb.appendChild(img)}else{thumb.textContent=m.kind==='video'?'▶ Video':'▧ Bild'}
+  if(m.thumbnail){const img=document.createElement('img');img.src=m.thumbnail;img.alt=t('preview');thumb.appendChild(img)}else{thumb.textContent=m.kind==='video'?'▶ '+t('video'):'▧ '+t('image')}
   const body=document.createElement('div');body.className='itembody';
   const top=document.createElement('div');top.className='itemtop';
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dataset.index=i;
-  const txt=document.createElement('div');txt.innerHTML=`<div class="filename">${safeText(m.filename||`Medium ${i+1}`)}</div><div class="kind">${m.kind==='video'?'Video':'Bild'}${m.duration?` · ${Math.round(m.duration)} s`:''}</div>`;
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=!unchecked.has(i);cb.dataset.index=i;
+  const txt=document.createElement('div');txt.innerHTML=`<div class="filename">${safeText(m.filename||t('medium',i+1))}</div><div class="kind">${m.kind==='video'?t('video'):t('image')}${m.duration?` · ${Math.round(m.duration)} s`:''}</div>`;
   top.append(cb,txt);body.appendChild(top);card.append(thumb,body);grid.appendChild(card);
  });
- $('results').classList.remove('hidden');setStatus(`${media.length} Medium/Medien gefunden.`,'ok');
- }catch(e){setStatus(e.message,'error')}finally{$('fetch').disabled=false}
+}
+async function check(){setStatus({key:'checking'});try{let r=await fetch('/api/health');if(!r.ok)throw 0;setStatus({key:'connected'},'ok')}catch{setStatus({key:'offline'},'error')}}
+$('fetch').onclick=async()=>{
+ const url=$('url').value.trim();if(!url){setStatus({key:'needUrl'},'error');return}
+ $('fetch').disabled=true;$('results').classList.add('hidden');setDl(null);setStatus({key:'loading'});
+ try{const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});const data=await r.json();if(!r.ok)throw errMsg(data,'fetchFailed');
+ currentUrl=url;media=data.items||[];postTitle=data.title||'';if(!media.length)throw {key:'noMedia'};
+ $('grid').replaceChildren();renderGrid();
+ $('results').classList.remove('hidden');setStatus({key:'found',args:[media.length]},'ok');
+ }catch(e){setStatus(e&&(e.key||e.text)?e:{text:String(e.message||e)},'error')}finally{$('fetch').disabled=false}
 };
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')$('fetch').click()});
 $('all').onclick=()=>document.querySelectorAll('#grid input[type=checkbox]').forEach(x=>x.checked=true);
 $('download').onclick=async()=>{
  const indices=[...document.querySelectorAll('#grid input:checked')].map(x=>Number(x.dataset.index));
- if(!indices.length){$('dlstatus').textContent='Bitte mindestens ein Medium auswählen.';return}
- $('download').disabled=true;$('dlstatus').textContent='Download wird vorbereitet …';
- try{const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:currentUrl,indices})});if(!r.ok){const d=await r.json();throw Error(d.error||'Download fehlgeschlagen')}
- const blob=await r.blob();const cd=r.headers.get('Content-Disposition')||'';const fn=(cd.match(/filename="([^"]+)"/)||[])[1]||`instagram_medien.${indices.length>1?'zip':'mp4'}`;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('dlstatus').textContent='Download gestartet ✓';
- }catch(e){$('dlstatus').textContent=e.message}finally{$('download').disabled=false}
+ if(!indices.length){setDl({key:'pickOne'});return}
+ $('download').disabled=true;setDl({key:'preparing'});
+ try{const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:currentUrl,indices})});if(!r.ok){let d={};try{d=await r.json()}catch{}throw errMsg(d,'dlFailed')}
+ const blob=await r.blob();const cd=r.headers.get('Content-Disposition')||'';const fn=(cd.match(/filename="([^"]+)"/)||[])[1]||`instagram_media.${indices.length>1?'zip':'mp4'}`;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);setDl({key:'started'});
+ }catch(e){setDl(e&&(e.key||e.text)?e:{text:String(e.message||e)})}finally{$('download').disabled=false}
 };
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>applyLang(b.dataset.set));
+let saved=null;try{saved=localStorage.getItem('iml-lang')}catch(e){}
+const sys=((navigator.languages&&navigator.languages[0])||navigator.language||'de').toLowerCase();
+applyLang(saved||(sys.startsWith('de')?'de':'en'));
 check();
 </script></body></html>
