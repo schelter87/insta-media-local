@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insta Media Local – lokaler Instagram-Medien-Downloader</title>
+<meta name="description" content="Portable Windows-App zum lokalen Herunterladen öffentlicher Instagram-Beiträge und Reels. / Portable Windows app to download public Instagram posts and reels locally.">
+<link rel="icon" href="logo.png">
+<style>
+:root{color-scheme:dark;--bg:#0b0d12;--panel:#151a25;--line:#2b3446;--text:#f4f6fb;--muted:#9ba7ba;--accent:#a78bfa;--green:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a2046,var(--bg) 60%) no-repeat,var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:#c4b5fd}
+.wrap{width:min(1040px,calc(100% - 32px));margin:auto}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:-.3px}
+.brand img{width:30px;height:30px}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--muted);padding:6px 13px;font:600 13px system-ui;cursor:pointer}
+.lang button[aria-pressed=true]{background:#2a2442;color:var(--text)}
+.hero{text-align:center;padding:48px 0 26px}
+.hero img.logo{width:84px;height:84px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:14px 0 12px;letter-spacing:-1.5px}
+h1 span{color:#b9a2ff}
+.lead{color:var(--muted);font-size:clamp(16px,2.2vw,19px);max-width:640px;margin:0 auto 28px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px}
+.btn.primary{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;box-shadow:0 10px 30px #7c3aed55}
+.btn.ghost{border:1px solid var(--line);color:var(--text);background:#151a25aa}
+.small{color:var(--muted);font-size:13px;margin-top:12px}
+.shot{margin:40px auto 10px;border-radius:16px;border:1px solid var(--line);overflow:hidden;box-shadow:0 30px 80px #0008;max-width:900px}
+.shot img{display:block;width:100%;height:auto}
+section{padding:46px 0}
+h2{font-size:26px;letter-spacing:-.5px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:#151a25d9;border:1px solid var(--line);border-radius:16px;padding:20px}
+.card .ic{font-size:24px}
+.card h3{margin:8px 0 4px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ol.steps li{counter-increment:s;background:#151a25d9;border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 58px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:9px;background:#2a2442;color:#c4b5fd;display:grid;place-items:center;font-weight:800;font-size:14px}
+pre{background:#0c1018;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:13.5px}
+code{font-family:ui-monospace,Consolas,monospace}
+.notice{background:#282319;border:1px solid #65512d;color:#f2dba7;padding:16px 18px;border-radius:14px;font-size:14px}
+.notice ul{margin:6px 0 0;padding-left:20px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:13px;text-align:center}
+html[lang=de] [data-lang=en],html[lang=en] [data-lang=de]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand"><img src="logo.png" alt="">Insta Media Local</div>
+  <div class="lang" role="group" aria-label="Sprache / Language">
+    <button data-set="de" aria-pressed="true">DE</button>
+    <button data-set="en" aria-pressed="false">EN</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <img class="logo" src="logo.png" alt="Logo">
+  <h1>Insta <span>Media</span> Local</h1>
+  <p class="lead" data-lang="de">Öffentliche Instagram-Beiträge, Karussells und Reels direkt auf deinem PC herunterladen – als portable .exe, ohne Installation und ohne fremde Server.</p>
+  <p class="lead" data-lang="en">Download public Instagram posts, carousels and reels right on your PC – as a portable .exe, no installation and no third-party servers.</p>
+  <div class="cta">
+    <a class="btn primary js-dl" href="#">
+      <span data-lang="de">⬇ InstaMediaLocal.exe herunterladen</span><span data-lang="en">⬇ Download InstaMediaLocal.exe</span>
+    </a>
+    <a class="btn ghost js-repo" href="#">
+      <span data-lang="de">Quellcode auf GitHub</span><span data-lang="en">Source code on GitHub</span>
+    </a>
+  </div>
+  <p class="small" data-lang="de">Windows 10/11 · 64-bit · ca. 17 MB · Für macOS/Linux: mit Python starten</p>
+  <p class="small" data-lang="en">Windows 10/11 · 64-bit · approx. 17 MB · macOS/Linux: run with Python</p>
+  <div class="shot"><img src="screenshot.jpg" alt="Screenshot Insta Media Local" width="1100" height="585"></div>
+</header>
+
+<section>
+  <h2 data-lang="de">Funktionen</h2><h2 data-lang="en">Features</h2>
+  <div class="grid">
+    <div class="card"><div class="ic">💼</div>
+      <h3 data-lang="de">Portabel</h3><h3 data-lang="en">Portable</h3>
+      <p data-lang="de">Eine einzige .exe – kein Python, keine Installation. Läuft auch vom USB-Stick.</p>
+      <p data-lang="en">A single .exe – no Python, no setup. Even runs from a USB stick.</p></div>
+    <div class="card"><div class="ic">🔒</div>
+      <h3 data-lang="de">Komplett lokal</h3><h3 data-lang="en">Fully local</h3>
+      <p data-lang="de">Der Server lauscht nur auf 127.0.0.1. Nichts wird an fremde Server hochgeladen.</p>
+      <p data-lang="en">The server only listens on 127.0.0.1. Nothing is uploaded to third-party servers.</p></div>
+    <div class="card"><div class="ic">☑️</div>
+      <h3 data-lang="de">Auswahl & ZIP</h3><h3 data-lang="en">Select & ZIP</h3>
+      <p data-lang="de">Einzelne Bilder oder Videos auswählen – mehrere werden automatisch gezippt.</p>
+      <p data-lang="en">Pick individual images or videos – multiple files are zipped automatically.</p></div>
+    <div class="card"><div class="ic">⚙️</div>
+      <h3 data-lang="de">yt-dlp im Kern</h3><h3 data-lang="en">Powered by yt-dlp</h3>
+      <p data-lang="de">Nutzt das bewährte Open-Source-Projekt yt-dlp für den Abruf.</p>
+      <p data-lang="en">Uses the proven open-source project yt-dlp for fetching.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 data-lang="de">So geht's</h2><h2 data-lang="en">How it works</h2>
+  <ol class="steps" data-lang="de">
+    <li><b>InstaMediaLocal.exe</b> herunterladen und doppelklicken.</li>
+    <li>Der Browser öffnet sich automatisch unter <code>http://127.0.0.1:8765</code>.</li>
+    <li>Link zu einem öffentlichen Beitrag oder Reel einfügen und <b>Beitrag laden</b> klicken.</li>
+    <li>Medien auswählen und <b>Auswahl herunterladen</b>. Zum Beenden das Konsolenfenster schließen.</li>
+  </ol>
+  <ol class="steps" data-lang="en">
+    <li>Download <b>InstaMediaLocal.exe</b> and double-click it.</li>
+    <li>Your browser opens automatically at <code>http://127.0.0.1:8765</code>.</li>
+    <li>Paste a link to a public post or reel and click <b>Beitrag laden</b> (load post).</li>
+    <li>Select media and click <b>Auswahl herunterladen</b> (download). Close the console window to quit.</li>
+  </ol>
+  <p class="small" data-lang="de">SmartScreen-Warnung beim ersten Start? Die Datei ist nicht signiert – „Weitere Informationen → Trotzdem ausführen“.</p>
+  <p class="small" data-lang="en">SmartScreen warning on first launch? The file isn't code-signed – “More info → Run anyway”.</p>
+</section>
+
+<section>
+  <h2 data-lang="de">Mit Python starten (macOS, Linux, Windows)</h2><h2 data-lang="en">Run with Python (macOS, Linux, Windows)</h2>
+<pre><code>git clone <span class="js-clone">https://github.com/OWNER/REPO.git</span>
+cd <span class="js-name">REPO</span>
+python -m pip install -r requirements.txt
+python server.py</code></pre>
+</section>
+
+<section>
+  <div class="notice" data-lang="de"><b>Fair nutzen</b>
+    <ul>
+      <li>Nur Inhalte herunterladen, die dir gehören oder für die du die Erlaubnis hast. Instagram-Nutzungsbedingungen und Urheberrecht beachten.</li>
+      <li>Die App umgeht keine privaten Konten, Logins oder Zugriffsbeschränkungen.</li>
+      <li>Instagram kann Abrufe blockieren. Funktioniert etwas nicht mehr, hilft meist die neueste Version.</li>
+    </ul></div>
+  <div class="notice" data-lang="en"><b>Use responsibly</b>
+    <ul>
+      <li>Only download content you own or have permission to use. Respect Instagram's Terms of Use and copyright.</li>
+      <li>The app does not bypass private accounts, logins or access restrictions.</li>
+      <li>Instagram may block requests. If something stops working, the latest version usually fixes it.</li>
+    </ul></div>
+</section>
+</div>
+
+<footer>
+  <span data-lang="de">Insta Media Local · nicht mit Instagram oder Meta verbunden</span>
+  <span data-lang="en">Insta Media Local · not affiliated with Instagram or Meta</span>
+</footer>
+
+<script>
+// Repo-Links automatisch aus der GitHub-Pages-Adresse ableiten (owner.github.io/repo)
+(function(){
+  var owner = location.hostname.split('.')[0];
+  var onPages = location.hostname.endsWith('github.io');
+  var repo = onPages ? (location.pathname.split('/').filter(Boolean)[0] || '') : '';
+  var base = repo
+    ? 'https://github.com/' + owner + '/' + repo
+    : 'https://github.com/';
+  document.querySelectorAll('.js-repo').forEach(function(a){a.href = base});
+  document.querySelectorAll('.js-dl').forEach(function(a){
+    a.href = repo ? base + '/releases/latest/download/InstaMediaLocal.exe' : base;
+  });
+  if (repo) {
+    document.querySelectorAll('.js-clone').forEach(function(e){e.textContent = base + '.git'});
+    document.querySelectorAll('.js-name').forEach(function(e){e.textContent = repo});
+  }
+  // Sprache
+  function setLang(l){
+    document.documentElement.lang = l;
+    document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed', b.dataset.set === l)});
+    try { localStorage.setItem('iml-lang', l) } catch(e) {}
+  }
+  var saved; try { saved = localStorage.getItem('iml-lang') } catch(e) {}
+  setLang(saved || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en'));
+  document.querySelectorAll('.lang button').forEach(function(b){b.onclick = function(){setLang(b.dataset.set)}});
+})();
+</script>
+</body>
+</html>
