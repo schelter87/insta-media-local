@@ -29,7 +29,7 @@
 
 ### Schnellstart (Windows, portable .exe)
 
-1. `InstaMediaLocal.exe` aus den [Releases](https://github.com/schelter87/insta-media-local/releases) herunterladen.
+1. `InstaMediaLocal-vX.Y.Z.exe` (neueste Version) aus den [Releases](https://github.com/schelter87/insta-media-local/releases) herunterladen.
 2. Doppelklicken. Der Browser öffnet sich automatisch unter `http://127.0.0.1:8765`.
 3. Instagram-Link einfügen → **Beitrag laden** → Medien auswählen → **Auswahl herunterladen**.
 4. Zum Beenden das schwarze Konsolenfenster schließen.
@@ -64,7 +64,7 @@ Ist Port 8765 belegt, wird automatisch ein freier Port gewählt; die Adresse ste
 ```bash
 python -m pip install -r requirements.txt pyinstaller
 pyinstaller --clean --noconfirm InstaMediaLocal.spec
-# Ergebnis: dist/InstaMediaLocal.exe
+# Ergebnis: dist/InstaMediaLocal.exe (im Release: InstaMediaLocal-v<Version>.exe)
 ```
 
 Automatisch: Ändert sich der Code auf `main`, baut die GitHub Action (`.github/workflows/build.yml`) die .exe und veröffentlicht sie als Release `v<Version>`. Die Version steht in `server.py` (`__version__`). Für ein neues Release die Version erhöhen und pushen.
@@ -91,7 +91,7 @@ Automatisch: Ändert sich der Code auf `main`, baut die GitHub Action (`.github/
 
 ### Quick start (Windows, portable .exe)
 
-1. Download `InstaMediaLocal.exe` from the [Releases](https://github.com/schelter87/insta-media-local/releases) page.
+1. Download `InstaMediaLocal-vX.Y.Z.exe` (latest version) from the [Releases](https://github.com/schelter87/insta-media-local/releases) page.
 2. Double-click it. Your browser opens automatically at `http://127.0.0.1:8765`.
 3. Paste an Instagram link → **Load post** → select media → **Download selection**.
 4. To quit, close the black console window.
@@ -126,7 +126,7 @@ If port 8765 is busy, a free port is picked automatically; the address is shown 
 ```bash
 python -m pip install -r requirements.txt pyinstaller
 pyinstaller --clean --noconfirm InstaMediaLocal.spec
-# Output: dist/InstaMediaLocal.exe
+# Output: dist/InstaMediaLocal.exe (in releases: InstaMediaLocal-v<version>.exe)
 ```
 
 Automatically: whenever the code on `main` changes, the GitHub Action (`.github/workflows/build.yml`) builds the .exe and publishes it as release `v<version>`. The version lives in `server.py` (`__version__`). To ship a new release, bump it and push.

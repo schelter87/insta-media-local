@@ -70,8 +70,8 @@ html[lang=de] [data-lang=en],html[lang=en] [data-lang=de]{display:none!important
   <p class="lead" data-lang="de">Öffentliche Instagram-Beiträge, Karussells und Reels direkt auf deinem PC herunterladen – als portable .exe, ohne Installation und ohne fremde Server.</p>
   <p class="lead" data-lang="en">Download public Instagram posts, carousels and reels right on your PC – as a portable .exe, no installation and no third-party servers.</p>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/schelter87/insta-media-local/releases/latest/download/InstaMediaLocal.exe">
-      <span data-lang="de">⬇ InstaMediaLocal.exe herunterladen</span><span data-lang="en">⬇ Download InstaMediaLocal.exe</span>
+    <a class="btn primary" id="dl" href="https://github.com/schelter87/insta-media-local/releases/latest">
+      <span data-lang="de">⬇ <span class="js-file">InstaMediaLocal.exe</span> herunterladen</span><span data-lang="en">⬇ Download <span class="js-file">InstaMediaLocal.exe</span></span>
     </a>
     <a class="btn ghost" href="https://github.com/schelter87/insta-media-local">
       <span data-lang="de">Quellcode auf GitHub</span><span data-lang="en">Source code on GitHub</span>
@@ -157,6 +157,16 @@ python server.py</code></pre>
 
 <script>
 (function(){
+  // Neueste Version + Datei aus GitHub-Releases holen (ohne JS: Link zur Release-Seite)
+  fetch('https://api.github.com/repos/schelter87/insta-media-local/releases/latest')
+    .then(function(r){return r.ok ? r.json() : null})
+    .then(function(rel){
+      if (!rel || !rel.assets) return;
+      var exe = rel.assets.filter(function(a){return /\.exe$/i.test(a.name)})[0];
+      if (!exe) return;
+      document.getElementById('dl').href = exe.browser_download_url;
+      document.querySelectorAll('.js-file').forEach(function(e){e.textContent = exe.name});
+    }).catch(function(){});
   // Sprache
   function setLang(l){
     document.documentElement.lang = l;
