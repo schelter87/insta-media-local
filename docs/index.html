@@ -64,10 +64,10 @@ html[lang=de] [data-lang=en],html[lang=en] [data-lang=de]{display:none!important
   <p class="lead" data-lang="de">Öffentliche Instagram-Beiträge, Karussells und Reels direkt auf deinem PC herunterladen – als portable .exe, ohne Installation und ohne fremde Server.</p>
   <p class="lead" data-lang="en">Download public Instagram posts, carousels and reels right on your PC – as a portable .exe, no installation and no third-party servers.</p>
   <div class="cta">
-    <a class="btn primary js-dl" href="#">
+    <a class="btn primary" href="https://github.com/schelter87/insta-media-local/releases/latest/download/InstaMediaLocal.exe">
       <span data-lang="de">⬇ InstaMediaLocal.exe herunterladen</span><span data-lang="en">⬇ Download InstaMediaLocal.exe</span>
     </a>
-    <a class="btn ghost js-repo" href="#">
+    <a class="btn ghost" href="https://github.com/schelter87/insta-media-local">
       <span data-lang="de">Quellcode auf GitHub</span><span data-lang="en">Source code on GitHub</span>
     </a>
   </div>
@@ -118,8 +118,8 @@ html[lang=de] [data-lang=en],html[lang=en] [data-lang=de]{display:none!important
 
 <section>
   <h2 data-lang="de">Mit Python starten (macOS, Linux, Windows)</h2><h2 data-lang="en">Run with Python (macOS, Linux, Windows)</h2>
-<pre><code>git clone <span class="js-clone">https://github.com/OWNER/REPO.git</span>
-cd <span class="js-name">REPO</span>
+<pre><code>git clone https://github.com/schelter87/insta-media-local.git
+cd insta-media-local
 python -m pip install -r requirements.txt
 python server.py</code></pre>
 </section>
@@ -146,22 +146,7 @@ python server.py</code></pre>
 </footer>
 
 <script>
-// Repo-Links automatisch aus der GitHub-Pages-Adresse ableiten (owner.github.io/repo)
 (function(){
-  var owner = location.hostname.split('.')[0];
-  var onPages = location.hostname.endsWith('github.io');
-  var repo = onPages ? (location.pathname.split('/').filter(Boolean)[0] || '') : '';
-  var base = repo
-    ? 'https://github.com/' + owner + '/' + repo
-    : 'https://github.com/';
-  document.querySelectorAll('.js-repo').forEach(function(a){a.href = base});
-  document.querySelectorAll('.js-dl').forEach(function(a){
-    a.href = repo ? base + '/releases/latest/download/InstaMediaLocal.exe' : base;
-  });
-  if (repo) {
-    document.querySelectorAll('.js-clone').forEach(function(e){e.textContent = base + '.git'});
-    document.querySelectorAll('.js-name').forEach(function(e){e.textContent = repo});
-  }
   // Sprache
   function setLang(l){
     document.documentElement.lang = l;
