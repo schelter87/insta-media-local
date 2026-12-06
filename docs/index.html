@@ -162,7 +162,8 @@ python server.py</code></pre>
     .then(function(r){return r.ok ? r.json() : null})
     .then(function(rel){
       if (!rel || !rel.assets) return;
-      var exe = rel.assets.filter(function(a){return /\.exe$/i.test(a.name)})[0];
+      var exes = rel.assets.filter(function(a){return /\.exe$/i.test(a.name)});
+      var exe = exes.filter(function(a){return /-v[\d.]+\.exe$/i.test(a.name)})[0] || exes[0];
       if (!exe) return;
       document.getElementById('dl').href = exe.browser_download_url;
       document.querySelectorAll('.js-file').forEach(function(e){e.textContent = exe.name});
